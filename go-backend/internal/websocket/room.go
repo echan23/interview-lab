@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 	"interviewlab-backend/internal/config"
-	"interviewlab-backend/internal/postgres"
 	"interviewlab-backend/internal/redis"
+	"interviewlab-backend/internal/repository"
 	"interviewlab-backend/internal/stopwatch"
 	"interviewlab-backend/internal/types"
 	"log"
@@ -152,10 +152,10 @@ func NewRoom(roomID string, client *redis.RedisClient) *Room {
 		hashWriteInterval: 2 * time.Second,
 		dbWriteInterval:   10 * time.Second,
 		persistDuration:   5 * time.Minute,
-		redisClient: client,
-		stopwatch:   stopwatch.New(ctx, roomID, client),
-		stopwatchCh: make(chan types.StopwatchEvent),
-		questionCh:  make(chan questionBroadcast),
+		redisClient:       client,
+		stopwatch:         stopwatch.New(ctx, roomID, client),
+		stopwatchCh:       make(chan types.StopwatchEvent),
+		questionCh:        make(chan questionBroadcast),
 	}
 }
 
@@ -226,12 +226,12 @@ func (r *Room) startDBWriteRoutine() {
 		case <-r.Ctx.Done():
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			if err := postgres.SaveToDB(ctx, r.Id, r.content, time.Now()); err != nil {
+			if err := repository.SaveToDB(ctx, r.Id, r.content, time.Now()); err != nil {
 				log.Println("Error flushing to db on shutdown:", r.Id, err)
 			}
 			return
 		case <-ticker.C:
-			err := postgres.SaveToDB(r.Ctx, r.Id, r.content, time.Now())
+			err := repository.SaveToDB(r.Ctx, r.Id, r.content, time.Now())
 			if err != nil {
 				log.Println("Error saving to db:", r.Id, err)
 			}

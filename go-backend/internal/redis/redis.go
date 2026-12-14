@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"interviewlab-backend/internal/config"
-	"interviewlab-backend/internal/postgres"
+	"interviewlab-backend/internal/repository"
 	"interviewlab-backend/internal/types"
 	"log"
 	"os"
@@ -59,12 +59,12 @@ func (r *RedisClient) SyncContentFromRedis(parentCtx context.Context, roomID str
 	}
 	if err == redis.Nil {
 		log.Println("Room doesn't exist in redis: ", roomID)
-		content, dbErr := postgres.RetrieveContent(ctx, roomID)
+		content, dbErr := repository.RetrieveContent(ctx, roomID)
 		if dbErr == nil {
-			log.Println("Room retrieved from Postgres: ", roomID)
+			log.Println("Room retrieved from database: ", roomID)
 			return content, nil
 		}
-		log.Println("Content not found in postgres")
+		log.Println("Content not found in database")
 	}
 	return "", ErrRoomNotFound
 }
@@ -121,14 +121,14 @@ func (r *RedisClient) ClientExists(ctx context.Context, roomID string) (bool, er
 	if exists > 0 {
 		return true, nil
 	}
-	_, dbErr := postgres.RetrieveContent(ctx, roomID)
+	_, dbErr := repository.RetrieveContent(ctx, roomID)
 	if dbErr == nil {
 		return true, nil
 	}
-	if dbErr == postgres.ErrRoomNotFound {
-		return false, postgres.ErrRoomNotFound
+	if dbErr == repository.ErrRoomNotFound {
+		return false, repository.ErrRoomNotFound
 	}
-	return false, fmt.Errorf("Postgres lookup failed for %s, %w", roomID, dbErr)
+	return false, fmt.Errorf("Database lookup failed for %s, %w", roomID, dbErr)
 }
 
 func (r *RedisClient) UpdateRoomsCreated(ctx context.Context) {

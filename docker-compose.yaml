@@ -13,6 +13,10 @@ services:
     environment:
       # Piston is only reachable on the internal Docker network
       - PISTON_URL=http://piston:2000/api/v2
+      # SQLite file lives on a named volume so it survives rebuilds and redeploys
+      - SQLITE_PATH=/app/data/interviewlab.db
+    volumes:
+      - sqlite-data:/app/data
     depends_on:
       - piston
 
@@ -32,3 +36,4 @@ services:
 
 volumes:
   piston-packages:
+  sqlite-data:
