@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"interviewlab-backend/internal/config"
-	"interviewlab-backend/internal/postgres"
+	"interviewlab-backend/internal/repository"
 	"interviewlab-backend/internal/websocket"
 	"io"
 	"log"
@@ -32,8 +32,8 @@ func main() {
 	/*ROOMS LOGIC*/
 
 	config.Init()
-	postgres.Init()
-	defer postgres.DB.Close()
+	repository.Init()
+	defer repository.DB.Close()
 	websocket.MainManager = websocket.NewManager()
 
 	//Have a post method that handles creation of new Room
@@ -47,7 +47,7 @@ func main() {
 		roomID := c.Param("roomID")
 		exists, err := websocket.MainManager.RoomExists(c.Request.Context(), roomID)
 		if err != nil {
-			if err == postgres.ErrRoomNotFound {
+			if err == repository.ErrRoomNotFound {
 				c.JSON(404, gin.H{"error": "Room does not exist"})
 				return
 			}
