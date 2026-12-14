@@ -1,4 +1,4 @@
-FROM golang:1.23-bullseye AS builder
+FROM golang:1.23-bookworm AS builder
 
 WORKDIR /app
 
@@ -11,7 +11,7 @@ COPY internal/ ./internal/
 RUN go build -o main ./cmd/main.go
 
 # Final image
-FROM debian:bullseye-slim
+FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && \
     rm -rf /var/lib/apt/lists/*
